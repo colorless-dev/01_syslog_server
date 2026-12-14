@@ -27,16 +27,25 @@ const pool = mysql.createPool({
     password: DB_PASS,
     connectionLimit: 10,
     waitForConnections: true,
-    allowPublicKeyRetrieval: true
+    allowPublicKeyRetrieval: true,
+    namedPlaceholders: true
 })
 
-const getAllLog = async () => {
-    const rows = await pool.query(
+export const getAllLog = async () => {
+    const [rows] = await pool.query(
         "SELECT * FROM test01"
     )
-    console.log(rows)
+    return rows
 }
 
-getAllLog()
+export const createLogRecord = async (src_ip: string, msg: string) => {
+    const [result] = await pool.query(
+        "INSERT INTO test01 (src_ip, msg) VALUES (:src_ip, :msg)",
+        {
+            src_ip: src_ip,
+            msg: msg
+        }
+    )
+}
 
 
