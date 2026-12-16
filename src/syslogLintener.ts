@@ -1,4 +1,8 @@
-import { createLogRecord, getAllLog } from "./db.ts"
+import {
+    createLogRecord,
+    getAllLog,
+    updateHost, 
+} from "./db.ts"
 import dgram from "node:dgram"
 
 const server = dgram.createSocket("udp4")
@@ -18,8 +22,8 @@ server.on('message', async (message, rinfo) => {
 })
 
 server.on('listening', () => {
-  const address = server.address()
-  console.log(`server listening ${address.address}:${address.port}`)
+    const address = server.address()
+    console.log(`server listening ${address.address}:${address.port}`)
 })
 
 server.bind(5514)

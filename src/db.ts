@@ -45,6 +45,16 @@ export const getSumRecords = async (): Promise<number> => {
     return Number(rows[0]?.count ?? 0)
 }
 
+export const updateHost = async(ip: string, hostname: string) => {
+    const [rows] = await pool.query(
+        "UPDATE hosts set hostname=:hostname WHERE ip=:ip",
+        {
+            hostname: hostname,
+            ip: ip
+        }
+    )
+}
+
 export const createLogRecord = async (src_ip: string, msg: string, received: Date) => {
     // 未登録のIPを hosts に登録（登録済みなら何もしない）
     await pool.query(
