@@ -1,4 +1,4 @@
-import mysql from "mysql2/promise"
+import mysql, { type RowDataPacket } from "mysql2/promise"
 import { loadEnvFile } from 'node:process'
 
 loadEnvFile('./.env')
@@ -38,14 +38,25 @@ export const getAllLog = async () => {
     return rows
 }
 
-export const createLogRecord = async (src_ip: string, msg: string) => {
-    const [result] = await pool.query(
-        "INSERT INTO test01 (src_ip, msg) VALUES (:src_ip, :msg)",
+export const getSumRecords = async (): Promise<number> => {
+    const [rows] = await pool.query<RowDataPacket[]>(
+        "SELECT COUNT(*) AS count FROM test02"
+    )
+    return Number(rows[0]?.count ?? 0)
+}
+
+export const createLogRecord = async (src_ip: string, msg: string, received: Date) => {
+    // 未登録のIPを hosts に登録（登録済みなら何もしない）
+    await pool.query(
+        "INSERT IGNORE INTO hosts (ip) VALUES (:src_ip)",
+        { src_ip: src_ip }
+    )
+    const [rows] = await pool.query(
+        "INSERT INTO test02 (src_ip, msg, received) VALUES (:src_ip, :msg, :received)",
         {
             src_ip: src_ip,
-            msg: msg
+            msg: msg,
+            received: received
         }
     )
 }
-
-

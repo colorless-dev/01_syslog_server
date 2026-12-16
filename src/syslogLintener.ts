@@ -3,16 +3,18 @@ import dgram from "node:dgram"
 
 const server = dgram.createSocket("udp4")
 
+let buffer = []
+
 server.on('error', (err) => {
     console.error(`server error: ${err}`)
 })
 
 server.on('message', async (message, rinfo) => {
+    const received = new Date()
     const src_ip = rinfo.address 
     const msg = message.toString()
-    createLogRecord(src_ip, msg)
+    createLogRecord(src_ip, msg, received)
     console.log(`from ${src_ip}: ${msg}`)
-    console.log(await getAllLog())
 })
 
 server.on('listening', () => {
